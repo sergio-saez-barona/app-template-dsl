@@ -1,0 +1,93 @@
+# my-app
+<!-- app:description -->
+
+## Usage
+
+```
+bin/my-app list
+bin/my-app hello [--shout] [name]
+bin/my-app tasks [--pending]
+bin/my-app parse <file>
+bin/my-app check <file>
+```
+
+The commands are classes in `app/Commands`, registered in `config/console.php`. The information that `about` and
+`version` show is the `'info'` block of `config/app.php`. The logo is `resources/logo.txt`.
+
+* `tasks` builds a sample board of task lists in code and prints it.
+* `parse <file>` reads a task file and prints its board.
+* `check <file>` only loads the file, to find its errors. It prints `<file>: OK` and exits with status 0, or prints the
+  parser messages (`file:line:column: Syntax error ...`, `file:line:column: Semantic error ...`) and exits with status 1.
+  A file that cannot be read also gives status 1.
+
+## The task language
+
+A file has task lists. Each list has a name and tasks; a task has a title and, optionally, a priority (`low`, `normal`,
+`high`) and the keyword `done`. Comments start with `#` and last until the end of the line.
+
+```
+# examples/valid.tasks
+list shopping {
+    task "Buy milk" priority high;
+    task "Pay rent" done;
+}
+```
+
+The grammar is in `grammar/tasks.ebnf` (EBNF with annotations for `ssaezba/grammar-gen`, see its `doc/GRAMMAR.md`):
+the rules build the model objects (`<task_list>`, `<task>`), items such as `name=` or `title=` fill their members, and
+`task=?title+` adds the task to the map of its list, so a repeated list name or task title is a semantic error.
+
+The examples in `examples/` are `valid.tasks` and three wrong ones: `syntax-error.tasks`, `duplicated-list.tasks` and
+`empty-title.tasks`.
+
+Hand-written code:
+
+* `src/Input/TaskScanner.php`: subclass of the generated scanner (the `#` line comments).
+* `src/Input/TaskParser.php`: subclass of the generated parser. `ModelCheckTrait` calls `checkTask()` at the end of the
+  rule that creates a `Task`; the check rejects an empty title with `semanticError()`.
+* `src/Input/TaskLoader.php`: parses a file. The parser reports its errors with `die()`, whose exit status is 0, so the
+  loader registers a shutdown function that ends the process with status 1 unless the parsing completed.
+
+The parser uses the facades of app-support (`Log`, `Config`), so it needs the application container: it is available
+inside the commands, and in tests you create `new \MyApp\App\Console($root)` first.
+
+## Data model and parser
+
+The model is described in `model/tasks.cdml` (package `MyApp.Model`): the same classes as the model template, but
+extending `Input::ParserNode` (from `parser-support.cdml`), which adds the location of each node for the error
+messages. Everything generated is committed:
+
+```
+make           # model and parser
+make model     # src/Model with cdt-datamodel-tool, merged with cdt-merge-php
+make parser    # src/Parser with cdt-grammar-gen
+make clean
+```
+
+Edit `model/tasks.cdml` or `grammar/tasks.ebnf`, run `make` and commit the result. Do not edit the generated files
+(`Board.php`, `TaskList.php`, `Task.php`, `Priority.php`, `ModelFactory.php` in `src/Model`, and `src/Parser/*`).
+The operations declared in the model (`countPending()`, `isUrgent()`) are written by hand in
+`src/Model/TaskListOperations.php` and `src/Model/TaskOperations.php`; `make` keeps them. Running `make` twice
+changes nothing.
+
+## Tests
+
+```
+composer install
+vendor/bin/phpunit
+```
+
+## Versions and headers
+
+The version is in `composer.json` and in `config/app.php` (`info.version`, `info.date`). To change it:
+
+```
+vendor/bin/php-bump-version --patch    # or --minor, --major
+```
+
+The header comment of the PHP files is built from `composer.json` (name, authors, license, `extra.copyright-year`):
+
+```
+vendor/bin/php-file-header --check     # lists the outdated headers
+vendor/bin/php-file-header             # writes them
+```
