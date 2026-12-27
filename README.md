@@ -33,7 +33,7 @@ list shopping {
 }
 ```
 
-The grammar is in `grammar/tasks.ebnf` (EBNF with annotations for `ssaezba/grammar-gen`, see its `doc/GRAMMAR.md`):
+The grammar is in `spec/grammar/tasks.ebnf` (EBNF with annotations for `ssaezba/grammar-gen`, see its `doc/GRAMMAR.md`):
 the rules build the model objects (`<task_list>`, `<task>`), items such as `name=` or `title=` fill their members, and
 `task=?title+` adds the task to the map of its list, so a repeated list name or task title is a semantic error.
 
@@ -53,7 +53,7 @@ inside the commands, and in tests you create `new \MyApp\App\Console($root)` fir
 
 ## Data model and parser
 
-The model is described in `model/tasks.cdml` (package `MyApp.Model`): the same classes as the model template, but
+The model is described in `spec/model/tasks.cdml` (package `MyApp.Model`): the same classes as the model template, but
 extending `Input::ParserNode` (from `parser-support.cdml`), which adds the location of each node for the error
 messages. Everything generated is committed:
 
@@ -64,7 +64,7 @@ make parser    # src/Parser with cdt-grammar-gen
 make clean
 ```
 
-Edit `model/tasks.cdml` or `grammar/tasks.ebnf`, run `make` and commit the result. Do not edit the generated files
+Edit `spec/model/tasks.cdml` or `spec/grammar/tasks.ebnf`, run `make` and commit the result. Do not edit the generated files
 (`Board.php`, `TaskList.php`, `Task.php`, `Priority.php`, `ModelFactory.php` in `src/Model`, and `src/Parser/*`).
 The operations declared in the model (`countPending()`, `isUrgent()`) are written by hand in
 `src/Model/TaskListOperations.php` and `src/Model/TaskOperations.php`; `make` keeps them. Running `make` twice

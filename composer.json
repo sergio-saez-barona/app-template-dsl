@@ -1,5 +1,5 @@
 {
-  "name": "ssaezba/dsl-app-template",
+  "name": "ssaezba/app-template-dsl",
   "description": "Template of a command line application with a data model and a DSL parser, built with ssaezba/app-support, ssaezba/datamodel-core and ssaezba/parser-support",
   "type": "project",
   "license": "MIT",
@@ -12,13 +12,13 @@
       "role": "Developer"
     }
   ],
-  "homepage": "https://github.com/sergio-saez-barona/dsl-app-template",
+  "homepage": "https://github.com/sergio-saez-barona/app-template-dsl",
   "require": {
     "php": ">=8.2",
     "ssaezba/app-support": "^2.3",
-    "ssaezba/cli-app-template": "^0.1",
+    "ssaezba/app-template-cli": "^0.1",
     "ssaezba/datamodel-core": "^0.2",
-    "ssaezba/model-app-template": "^0.1",
+    "ssaezba/app-template-model": "^0.1",
     "ssaezba/parser-support": "^0.1.1"
   },
   "require-dev": {
@@ -41,15 +41,15 @@
     "bin/my-app"
   ],
   "scripts": {
-    "post-create-project-cmd": "@php vendor/ssaezba/cli-app-template/setup.php",
+    "post-create-project-cmd": "@php vendor/ssaezba/app-template-cli/setup.php",
     "test": "phpunit"
   },
   "extra": {
     "copyright-year": "2026",
     "app-template": {
       "layers": [
-        "ssaezba/cli-app-template",
-        "ssaezba/model-app-template"
+        "ssaezba/app-template-cli",
+        "ssaezba/app-template-model"
       ]
     }
   }

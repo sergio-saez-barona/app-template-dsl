@@ -1,6 +1,6 @@
 <?php
 /**
- * This file is part of ssaezba/dsl-app-template.
+ * This file is part of ssaezba/app-template-dsl.
  *
  * @author Sergio Sáez <ssaezba@upv.edu.es>
  * @copyright 2026 Sergio Sáez
