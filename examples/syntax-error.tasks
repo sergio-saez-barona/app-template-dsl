@@ -1,0 +1,3 @@
+list shopping {
+    task "Buy milk" priority urgent;
+}

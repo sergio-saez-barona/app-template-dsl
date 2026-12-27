@@ -1,0 +1,9 @@
+# Task lists
+list shopping {
+    task "Buy milk" priority high;
+    task "Pay rent" done;
+    task "Water the plants" priority low;
+}
+list work {
+    task "Write the report";
+}

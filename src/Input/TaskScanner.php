@@ -1,0 +1,21 @@
+<?php
+/**
+ * This file is part of ssaezba/dsl-app-template.
+ *
+ * @author Sergio Sáez <ssaezba@upv.edu.es>
+ * @copyright 2026 Sergio Sáez
+ * @license MIT
+ */
+
+namespace MyApp\Input;
+
+use MyApp\Parser\Scanner;
+
+class TaskScanner extends Scanner
+{
+    protected function init(): void
+    {
+        // Comments in the parsed files (the defaults are the ANSI C ones)
+        $this->setLineComment("#");
+    }
+}

@@ -1,0 +1,6 @@
+list shopping {
+    task "Buy milk";
+}
+list shopping {
+    task "Pay rent";
+}

@@ -1,0 +1,16 @@
+-- Task lists. Example:
+--   list shopping {
+--       task "Buy milk" priority high;
+--       task "Pay rent" done;
+--   }
+-- Main rule: the parsed board is also stored in the 'board' member of the parser
+tasks_spec<$board board> ::=
+    { list=?name+ list_spec }* .
+list_spec<task_list> ::=
+    "list" name= IDENT '{' { task=?title+ task_spec }* '}' .
+task_spec<task> ::=
+    "task" title= STRING [ "priority" priority= priority_value ] [ done= is_done ] ';' .
+is_done<bool=true> ::= "done" .
+-- Returns the constants of the class Priority of the model (a CDML enumeration)
+priority_value<int|priority> ::=
+    low="low" | normal="normal" | high="high" .
