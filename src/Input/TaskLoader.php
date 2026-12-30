@@ -10,10 +10,11 @@
 namespace MyApp\Input;
 
 use MyApp\Model\Board;
+use Ssaezba\ParserSupport\ParseError;
 
 /**
- * Loads task files. The parser reports its errors with die(), whose exit status is 0: while a file is being
- * parsed a shutdown function ends the process with status 1 unless the parsing completed.
+ * Loads task files. When the file has errors the parser throws a ParseError, whose message has one line
+ * 'file:line:column: Syntax error ...' or 'file:line:column: Semantic error ...' per error.
  */
 class TaskLoader
 {
@@ -21,34 +22,27 @@ class TaskLoader
      * Parses the file and returns its board
      *
      * @throws \InvalidArgumentException if the file cannot be read
+     * @throws ParseError if the file has syntax or semantic errors
      */
     public function load(string $filename): Board
     {
         if (!is_file($filename) || !is_readable($filename)) {
             throw new \InvalidArgumentException("Cannot read the file '$filename'");
         }
-        $completed = false;
-        register_shutdown_function(static function () use (&$completed): void {
-            if (!$completed) {
-                exit(1);
-            }
-        });
         $parser = new TaskParser();
         $parser->parseFile($filename);
-        $completed = true;
         return $parser->getBoard();
     }
 
     /**
-     * Loads the file only, to find its errors. Syntax and semantic errors are reported by the parser as
-     * 'file:line:column: ...' and end the process with status 1 (see above), so a false result means that
-     * the file cannot be read.
+     * Loads the file only, to find its errors. Prints them to the error output (the parser messages
+     * 'file:line:column: ...' or the failure to read the file) and returns false if there are any.
      */
     public function check(string $filename): bool
     {
         try {
             $this->load($filename);
-        } catch (\InvalidArgumentException $e) {
+        } catch (\InvalidArgumentException | ParseError $e) {
             fwrite(STDERR, $e->getMessage() . "\n");
             return false;
         }

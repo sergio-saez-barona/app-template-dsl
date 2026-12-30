@@ -45,8 +45,8 @@ Hand-written code:
 * `src/Input/TaskScanner.php`: subclass of the generated scanner (the `#` line comments).
 * `src/Input/TaskParser.php`: subclass of the generated parser. `ModelCheckTrait` calls `checkTask()` at the end of the
   rule that creates a `Task`; the check rejects an empty title with `semanticError()`.
-* `src/Input/TaskLoader.php`: parses a file. The parser reports its errors with `die()`, whose exit status is 0, so the
-  loader registers a shutdown function that ends the process with status 1 unless the parsing completed.
+* `src/Input/TaskLoader.php`: parses a file. When the file has errors the parser throws a `ParseError` (parser-support) with one
+  `file:line:column: ...` line per error; `check` prints them and the other commands print them and exit with status 1.
 
 The parser uses the facades of app-support (`Log`, `Config`), so it needs the application container: it is available
 inside the commands, and in tests you create `new \MyApp\App\Console($root)` first.
