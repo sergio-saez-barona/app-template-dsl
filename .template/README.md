@@ -15,6 +15,8 @@ This directory is removed by `setup.php`.
   setup replaces it, then runs `make all` and `php-file-header`.
 * The generated code in `src/Model` and `src/Parser` is committed. Regenerate with `make` and run
   `vendor/bin/php-file-header`; the second `make` must leave `git status` clean.
-* Parser errors call `die()` (exit status 0). `TaskLoader` registers a shutdown function that exits with 1 unless the
-  parse completed; the tests of the error paths run it in a subprocess.
+* Parser errors (syntax, lexical and semantic) throw a `ParseError` (parser-support 0.2): its message has one
+  `file:line:column: ...` line per error, and `getDiagnostics()` the same as objects. `TaskLoader::load()` lets it
+  through; `check()` prints the messages and returns false, and the commands `parse` and `generate` print them and
+  exit with status 1. The tests of the error paths call the loader directly, without subprocesses.
 * Do not commit path repositories in `composer.json`. For development use `tools/dev-install.sh app-template-dsl`.
